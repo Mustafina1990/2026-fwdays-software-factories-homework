@@ -10,7 +10,7 @@ Scores: 0 = no mechanism, 1 = works partly, 2 = seen rejecting a control error, 
 - 1.3 | 0 |
 
 ## 2. Context
-- 2.1 | 1 | k4/task-card.md and k4/target/task.md are in the repository. A run from a fresh clone was not tried yet.
+- 2.1 | 1 | k4/task-card.md and k4/target/task.md are in the repository. A run from a fresh clone worked (shown in the video). Removing a decision file to see a refusal was not tried.
 - 2.2 | 1 | The building agent was given only k4/target (three files). It was limited by instruction, not by the operating system.
 - 2.3 | 1 | k4/factory.mjs keeps reports and counts attempts from them. Interrupting and resuming was not tried.
 - 2.4 | 1 | The building agent did not get the author's chat. The judge is a script, there is no model reviewer.
