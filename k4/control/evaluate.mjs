@@ -15,6 +15,14 @@ export const attemptReports = (root, task) => !existsSync(root) ? [] : readdirSy
   .map(name => JSON.parse(readFileSync(join(root, name))))
   .filter(report => report.task === task);
 
+// Files that no longer match what the human approved. Any change needs a new approval.
+export const changedSinceApproval = root => {
+  const { files } = JSON.parse(readFileSync(join(root, 'approval.json')));
+  return Object.entries(files)
+    .filter(([file, sha]) => digest(readFileSync(join(root, file))) !== sha)
+    .map(([file]) => file);
+};
+
 export const attemptsExhausted = reports =>
   reports.filter(report => report.verdict !== 'ACCEPTED').length >= MAX_ATTEMPTS;
 
@@ -43,7 +51,9 @@ export function evaluate(candidate, suite, stopped = () => false) {
     try { actual = JSON.parse(child.stdout); } catch { actual = null; }
     const complete = child.status === 0 && Array.isArray(actual) && actual.length === group.length;
     const passed = complete ? group.filter((test, index) => isDeepStrictEqual(actual[index], test.expected)).length : null;
-    gates.push({ name, passed, total: group.length, ms: Math.round(performance.now() - start) });
+    // Why the run did not finish: a time-out code, or the error code Node printed.
+    const reason = complete ? undefined : child.error?.code ?? child.stderr?.match(/ERR_[A-Z_]+/)?.[0] ?? 'CRASHED';
+    gates.push({ name, passed, total: group.length, ms: Math.round(performance.now() - start), ...(reason && { reason }) });
     if (!complete || stopped()) return finish('NOT_EARNED');
     if (passed !== group.length) return finish('REJECTED');
   }

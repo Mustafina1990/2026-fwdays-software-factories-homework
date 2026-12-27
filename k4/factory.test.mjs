@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { attemptReports, attemptsExhausted, cases, evaluate } from './control/evaluate.mjs';
@@ -51,4 +52,30 @@ test('a changed task file does not reset the attempt count', () => {
   assert.equal(attemptReports(root, 'K4-02').length, 0);
   assert.equal(attemptReports(join(root, 'missing'), 'K4-01').length, 0);
   rmSync(root, { recursive: true });
+});
+test('code that never returns is stopped by the time limit', () => {
+  const result = check('probe-endless-loop');
+  assert.equal(result.verdict, 'NOT_EARNED');
+  assert.equal(result.gates[0].reason, 'ETIMEDOUT');
+  assert.ok(result.gates[0].ms >= 2900 && result.gates[0].ms < 10000);
+});
+test('code under check cannot read the hidden examples', async () => {
+  // Without the restriction the same file can read them, so the refusal below means something.
+  await import('./control/probe-reads-answers.mjs');
+  const result = check('probe-reads-answers');
+  assert.equal(result.verdict, 'NOT_EARNED');
+  assert.equal(result.gates[0].reason, 'ERR_ACCESS_DENIED');
+});
+test('a task changed after approval is refused before anything runs', () => {
+  const copy = mkdtempSync(join(tmpdir(), 'k4-approval-'));
+  cpSync(path('.'), copy, { recursive: true, filter: source => !source.endsWith('/runs') });
+  const factory = () => spawnSync(process.execPath, [join(copy, 'factory.mjs'), 'demo'], { encoding: 'utf8' });
+  assert.equal(factory().status, 0);
+  rmSync(join(copy, 'runs'), { recursive: true });
+  appendFileSync(join(copy, 'target/task.md'), 'one more word');
+  const refused = factory();
+  assert.equal(refused.status, 3);
+  assert.match(refused.stdout, /NOT_APPROVED: target\/task\.md/);
+  assert.equal(existsSync(join(copy, 'runs')), false);
+  rmSync(copy, { recursive: true });
 });

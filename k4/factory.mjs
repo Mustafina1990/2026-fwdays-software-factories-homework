@@ -2,11 +2,17 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { MAX_ATTEMPTS, attemptReports, attemptsExhausted, cases, digest, evaluate } from './control/evaluate.mjs';
+import { MAX_ATTEMPTS, attemptReports, attemptsExhausted, cases, changedSinceApproval, digest, evaluate } from './control/evaluate.mjs';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const [mode] = process.argv.slice(2);
 if (!['demo', 'check'].includes(mode)) throw new Error('usage: node factory.mjs demo | check');
+
+const changed = changedSinceApproval('.');
+if (changed.length) {
+  console.log(`NOT_APPROVED: ${changed.join(', ')} changed after approval`);
+  process.exit(3);
+}
 
 const stopped = () => existsSync('STOP');
 const contract = digest(readFileSync('target/task.md'));

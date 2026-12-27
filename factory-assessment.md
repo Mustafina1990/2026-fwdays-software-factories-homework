@@ -5,7 +5,7 @@ Class of change: one pure calculation function (`k4/target/calculate.mjs`).
 Scores: 0 = no mechanism, 1 = works partly, 2 = seen rejecting a control error, н/з = not applicable.
 
 ## 1. Intent
-- 1.1 | 1 | k4/task-card.md: the student approved versions 1 and 2. A rule change needed a new approval, but no code enforces it.
+- 1.1 | 2 | k4/approval.json stores the SHA of the approved files. A changed task is refused: k4/evidence/approval-refusal.txt, test in k4/factory.test.mjs
 - 1.2 | 1 | k4/control/cases.json covers the rules. Removing a check to prove a refusal was not tried.
 - 1.3 | 0 |
 
@@ -18,7 +18,7 @@ Scores: 0 = no mechanism, 1 = works partly, 2 = seen rejecting a control error, 
 ## 3. Control
 - 3.1 | 2 | The agent's "done" does not set the status, k4/factory.mjs does. k4/evidence/2-same-code-v2-rejected.json
 - 3.2 | 2 | A failed public example stops before the hidden group. k4/factory.test.mjs, broken-first-price in k4/evidence/demo.txt
-- 3.3 | 1 | 2-attempt limit and STOP are tested in k4/factory.test.mjs. 3 s timeout not tested, no money budget.
+- 3.3 | 1 | 2-attempt limit, STOP and the 3 s timeout are tested in k4/factory.test.mjs and k4/evidence/tests.txt. No money budget.
 
 ## 4. Verification
 - 4.1 | 2 | Exact values are compared, no model grading. broken-simple-average is rejected in k4/evidence/demo.txt
@@ -31,7 +31,7 @@ Scores: 0 = no mechanism, 1 = works partly, 2 = seen rejecting a control error, 
 
 ## 5. Trust
 - 5.1 | 1 | Only invented data and no keys. "No network" is an instruction, not a block.
-- 5.2 | 1 | k4/control/evaluate.mjs runs the candidate with Node --permission and an empty environment. No egress block, refusal not tested.
+- 5.2 | 1 | Code under check is refused access to the hidden examples (ERR_ACCESS_DENIED, k4/factory.test.mjs). The building agent is not blocked, and there is no egress limit.
 - 5.3 | 1 | Every verdict says WAIT_FOR_HUMAN. There is no release permission bound to a SHA.
 - 5.4 | 0 |
 
