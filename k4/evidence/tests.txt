@@ -1,0 +1,15 @@
+✔ correct version is accepted but not released (69.908084ms)
+✔ first-price defect is rejected by the public example (32.303334ms)
+✔ simple-average defect passes the public example and is rejected by holdouts (63.825333ms)
+✔ the code accepted under version 1 is rejected by the version 2 rules (66.033916ms)
+✔ missing code, missing examples or STOP cannot pass (34.976541ms)
+✔ two failed attempts hand over to a human (0.10175ms)
+✔ a changed task file does not reset the attempt count (2.471ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 318.223834
